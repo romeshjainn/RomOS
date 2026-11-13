@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { SwipeRow } from '@/components/common/SwipeRow';
+import { useDragDismiss } from '@/hooks/useDragDismiss';
 import { Code2, MoreVertical, Pin, PinOff, StickyNote, Trash2 } from 'lucide-react';
 import { formatDate, fromISODate, kindOf, markdownToPlain, notesStore } from '../data';
 import { MOODS, type Note } from '../types';
@@ -7,6 +9,7 @@ import { deleteNoteWithUndo } from '../utils/actions';
 /** One row in a notes list, styled by type. */
 export function NoteRow({ note, onOpen, first, showKind }: { note: Note; onOpen: () => void; first?: boolean; showKind?: boolean }) {
   const [menu, setMenu] = useState(false);
+  const { panel, backdrop, grab } = useDragDismiss(() => setMenu(false));
   const kind = kindOf(note);
   const pinnable = kind !== 'journal';
   const pinned = pinnable && note.pinned;
@@ -25,6 +28,10 @@ export function NoteRow({ note, onOpen, first, showKind }: { note: Note; onOpen:
   const tag = showKind && kind === 'journal' ? 'Journal' : showKind && kind === 'snippet' ? `Code${note.language ? ` · ${note.language}` : ''}` : kind === 'snippet' ? note.language : kind === 'note' ? note.category : undefined;
 
   return (
+    <SwipeRow
+      leading={pinnable ? { label: note.pinned ? 'Unpin' : 'Pin', icon: note.pinned ? <PinOff size={20} strokeWidth={2} /> : <Pin size={20} strokeWidth={2} />, className: 'bg-mod-ideas text-white', onAction: () => notesStore.setPinned(note.id, !note.pinned), fullSwipe: true } : undefined}
+      trailing={{ label: 'Delete', icon: <Trash2 size={20} strokeWidth={2} />, className: 'bg-danger text-white', onAction: () => void deleteNoteWithUndo(note) }}
+    >
     <div className={`flex min-h-[72px] w-full items-center ${first ? '' : 'border-t border-ink/10'}`}>
       <button onClick={onOpen} className="flex min-w-0 grow items-center gap-3 py-3 text-left">
         {leading}
@@ -43,9 +50,11 @@ export function NoteRow({ note, onOpen, first, showKind }: { note: Note; onOpen:
 
       {menu && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Note actions">
-          <div onClick={() => setMenu(false)} className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]" />
-          <div className="relative w-full max-w-[430px] rounded-t-xl bg-white px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-card">
-            <div className="mx-auto h-1 w-10 rounded-full bg-ink/15" />
+          <div ref={backdrop} onClick={() => setMenu(false)} className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]" />
+          <div ref={panel} className="relative w-full max-w-[430px] rounded-t-xl bg-white px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-card">
+            <div {...grab} className="-mx-6 -mt-3 cursor-grab px-6 pb-1 pt-3">
+              <div className="mx-auto h-1 w-10 rounded-full bg-ink/15" />
+            </div>
             <h2 className="truncate pb-2 pt-4 font-display text-lg font-semibold">{title}</h2>
             {pinnable && (
               <button onClick={() => { notesStore.setPinned(note.id, !note.pinned); setMenu(false); }} className="flex h-14 w-full items-center gap-3 text-left text-base font-semibold">
@@ -61,5 +70,6 @@ export function NoteRow({ note, onOpen, first, showKind }: { note: Note; onOpen:
         </div>
       )}
     </div>
+    </SwipeRow>
   );
 }

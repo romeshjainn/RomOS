@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useBackHandler } from '@/app/backStack';
 import { useDialogFocus } from '@/components/common/Sheet';
+import { useDragDismiss } from '@/hooks/useDragDismiss';
 import { useNavigate } from 'react-router-dom';
 import { CalendarPlus, CircleCheck, CreditCard, FileText, KeyRound, Landmark, Lightbulb, Link2, PenLine, Target, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -23,6 +24,7 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
   useBackHandler(open, onClose);
   const closeRef = useRef<HTMLButtonElement>(null);
   useDialogFocus(open, closeRef);
+  const { panel, backdrop, grab } = useDragDismiss(onClose);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -32,15 +34,19 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-ink/30" onClick={onClose}>
+    <div ref={backdrop} className="fixed inset-0 z-50 flex justify-center bg-ink/30" onClick={onClose}>
       <div className="relative mx-auto flex h-full w-full max-w-[430px] items-end">
         <div
+          ref={panel}
           role="dialog"
           aria-modal="true"
           aria-label="Quick add"
           onClick={(e) => e.stopPropagation()}
-          className="w-full rounded-t-xl bg-white px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-5 shadow-[0_-12px_32px_rgba(17,17,19,0.14)]"
+          className="w-full rounded-t-xl bg-white px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_32px_rgba(17,17,19,0.14)]"
         >
+          <div {...grab} className="-mx-6 -mt-3 cursor-grab px-6 pb-1 pt-3">
+            <div className="mx-auto h-1 w-10 rounded-full bg-ink/15" />
+          </div>
           <div className="flex min-h-11 items-center justify-between">
             <span className="font-display text-[17px] font-semibold">Quick add</span>
             <button

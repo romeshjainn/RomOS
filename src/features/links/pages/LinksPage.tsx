@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowDownAZ, ChevronLeft, Clock, Copy, ExternalLink, Link2, MoreHorizontal, Pin, PinOff, Plus, Search, Trash2 } from 'lucide-react';
 import { confirmSheet, toast, toastUndo } from '@/components/common/Feedback';
+import { SwipeRow } from '@/components/common/SwipeRow';
 import { Sheet } from '@/features/documents/components/DocumentSheet';
 import { LinkIcon, LinkSheet } from '../components/LinkSheet';
 import { LINK_CATEGORIES, categoryOf, copyText, domainOf, linkTags, linksStore, openLink, savedAgo, searchLinks, useLinks } from '../data';
@@ -43,7 +44,12 @@ export default function LinksPage() {
   const row = (l: SavedLink, i: number) => {
     const sub = [l.siteName || domainOf(l.url), savedAgo(l.createdAt), l.author, ...l.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ');
     return (
-      <div key={l.id} className={`flex min-h-[72px] items-center gap-3 py-3 ${i > 0 ? 'border-t border-ink/10' : ''}`}>
+      <SwipeRow
+        key={l.id}
+        leading={{ label: l.pinned ? 'Unpin' : 'Pin', icon: l.pinned ? <PinOff size={20} strokeWidth={2} /> : <Pin size={20} strokeWidth={2} />, className: 'bg-warn-text text-white', fullSwipe: true, onAction: () => { linksStore.togglePin(l.id); toastUndo(l.pinned ? 'Unpinned' : 'Pinned', () => linksStore.togglePin(l.id)); } }}
+        trailing={{ label: 'Delete', icon: <Trash2 size={20} strokeWidth={2} />, className: 'bg-danger text-white', onAction: () => { linksStore.remove(l.id); toastUndo('Link deleted', () => linksStore.restore(l)); } }}
+      >
+      <div className={`flex min-h-[72px] items-center gap-3 py-3 ${i > 0 ? 'border-t border-ink/10' : ''}`}>
         <button onClick={() => setViewing(l.id)} className="flex min-w-0 grow items-center gap-3 text-left">
           <LinkIcon link={l} />
           <span className="flex min-w-0 flex-col gap-0.5">
@@ -61,6 +67,7 @@ export default function LinksPage() {
           <ExternalLink size={19} strokeWidth={2} />
         </button>
       </div>
+      </SwipeRow>
     );
   };
 

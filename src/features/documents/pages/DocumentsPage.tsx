@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowUpDown, ChevronLeft, Clock, FolderOpen, Paperclip, Plus, Search, Star } from 'lucide-react';
+import { AlertCircle, ArrowUpDown, ChevronLeft, Clock, FolderOpen, Paperclip, Plus, Search, Star, Trash2 } from 'lucide-react';
+import { toastUndo } from '@/components/common/Feedback';
+import { SwipeRow } from '@/components/common/SwipeRow';
 import { usePersistReady } from '@/services/persist';
 import DocumentsInsights from '../components/DocumentsInsights';
 import { DocumentSheet, ExpiryBadge } from '../components/DocumentSheet';
-import { DOC_KINDS, DOC_KIND_ORDER, daysToExpiry, expiryState, maskNumber, migrateLegacyFiles, searchDocs, useDocuments } from '../data';
+import { DOC_KINDS, DOC_KIND_ORDER, daysToExpiry, expiryState, maskNumber, documentsStore, migrateLegacyFiles, searchDocs, useDocuments } from '../data';
 import type { DocItem, DocKind } from '../types';
 
 type Sort = 'name' | 'expiry' | 'recent';
@@ -65,7 +67,12 @@ export default function DocumentsPage() {
     const m = DOC_KINDS[d.kind];
     const sub = [d.number && maskNumber(d.number), d.files.length && `${d.files.length} file${d.files.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ') || m.label;
     return (
-      <button key={d.id} onClick={() => setViewing(d.id)} className={`flex min-h-[72px] w-full items-center gap-3 py-3 text-left ${i > 0 ? 'border-t border-ink/10' : ''}`}>
+      <SwipeRow
+        key={d.id}
+        leading={{ label: d.favorite ? 'Unstar' : 'Star', icon: <Star size={20} strokeWidth={2} fill={d.favorite ? 'none' : 'currentColor'} />, className: 'bg-warn-text text-white', fullSwipe: true, onAction: () => documentsStore.toggleFavorite(d.id) }}
+        trailing={{ label: 'Delete', icon: <Trash2 size={20} strokeWidth={2} />, className: 'bg-danger text-white', onAction: () => { const undo = documentsStore.removeDeferred(d.id); toastUndo(`Deleted ${d.title}`, undo); } }}
+      >
+      <button onClick={() => setViewing(d.id)} className={`flex min-h-[72px] w-full items-center gap-3 py-3 text-left ${i > 0 ? 'border-t border-ink/10' : ''}`}>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg" style={{ background: m.bg, color: m.fg }}>
           <m.icon size={22} strokeWidth={2} />
         </span>
@@ -76,6 +83,7 @@ export default function DocumentsPage() {
         {d.files.length > 0 && <Paperclip size={14} strokeWidth={2} className="shrink-0 text-ink/70" />}
         <ExpiryBadge doc={d} />
       </button>
+      </SwipeRow>
     );
   };
 

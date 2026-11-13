@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { X } from 'lucide-react';
 import { useBackHandler } from '@/app/backStack';
+import { useDragDismiss } from '@/hooks/useDragDismiss';
 
 /** Moves focus into the dialog on open and restores it to the previously focused element on close. */
 export function useDialogFocus(active: boolean, ref: RefObject<HTMLElement | null>) {
@@ -23,11 +24,14 @@ export function Sheet({ title, label, onClose, children, footer }: { title: stri
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  const { panel, backdrop, grab } = useDragDismiss(onClose);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
-      <div onClick={onClose} className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-300 starting:opacity-0" />
-      <div className="relative max-h-[92dvh] w-full max-w-[430px] overflow-y-auto rounded-t-xl bg-white px-6 pb-[calc(32px+env(safe-area-inset-bottom))] pt-3 shadow-card transition-transform duration-300 [scrollbar-width:none] starting:translate-y-full">
-        <div className="mx-auto h-1 w-10 rounded-full bg-ink/15" />
+      <div ref={backdrop} onClick={onClose} className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-300 starting:opacity-0" />
+      <div ref={panel} className="relative max-h-[92dvh] w-full max-w-[430px] overflow-y-auto overscroll-contain rounded-t-xl bg-white px-6 pb-[calc(32px+env(safe-area-inset-bottom))] pt-3 shadow-card transition-transform duration-300 [scrollbar-width:none] starting:translate-y-full">
+        <div {...grab} className="-mx-6 -mt-3 cursor-grab px-6 pb-1 pt-3">
+          <div className="mx-auto h-1 w-10 rounded-full bg-ink/15" />
+        </div>
         <div className="flex items-center justify-between pt-3">
           <span className="text-xs font-semibold uppercase tracking-[0.8px] text-ink/70">{label}</span>
           <button ref={closeRef} onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full bg-canvas text-ink">

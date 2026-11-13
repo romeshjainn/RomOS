@@ -1,4 +1,5 @@
-import { Check, Flag, ListChecks, Repeat } from 'lucide-react';
+import { Check, Flag, ListChecks, Repeat, Trash2 } from 'lucide-react';
+import { SwipeRow } from '@/components/common/SwipeRow';
 import { toastUndo } from '@/components/common/Feedback';
 import { formatTime, isOverdue, relativeDay, tasksStore } from '../data';
 import type { Project, Task } from '../types';
@@ -8,7 +9,19 @@ const FLAG = ['', 'text-accent-strong', 'text-warn-text', 'text-danger'];
 
 export function TaskRow({ task, project, showProject = true, first, readOnly, onOpen }: { task: Task; project?: Project; showProject?: boolean; first?: boolean; readOnly?: boolean; onOpen: () => void }) {
   const overdue = isOverdue(task);
+  const complete = () => {
+    tasksStore.complete(task);
+    toastUndo('Task completed', () => tasksStore.reopen(task));
+  };
+  const remove = () => {
+    tasksStore.removeTask(task.id);
+    toastUndo('Task deleted', () => tasksStore.restoreTask(task));
+  };
   return (
+    <SwipeRow
+      leading={readOnly || task.done ? undefined : { label: 'Done', icon: <Check size={20} strokeWidth={2.5} />, className: 'bg-ok-text text-white', onAction: complete, fullSwipe: true }}
+      trailing={readOnly ? undefined : { label: 'Delete', icon: <Trash2 size={20} strokeWidth={2} />, className: 'bg-danger text-white', onAction: remove }}
+    >
     <div className={`flex min-h-[68px] items-center gap-3 py-3 ${first ? '' : 'border-t border-ink/10'}`}>
       <button
         type="button"
@@ -18,8 +31,7 @@ export function TaskRow({ task, project, showProject = true, first, readOnly, on
         disabled={readOnly}
         onClick={() => {
           if (task.done) return tasksStore.reopen(task);
-          tasksStore.complete(task);
-          toastUndo('Task completed', () => tasksStore.reopen(task));
+          complete();
         }}
         className="flex size-11 shrink-0 items-center justify-center"
       >
@@ -41,5 +53,6 @@ export function TaskRow({ task, project, showProject = true, first, readOnly, on
         {task.priority > 0 && !task.done && <Flag size={16} strokeWidth={2} fill="currentColor" aria-label={`Priority ${task.priority}`} className={`shrink-0 ${FLAG[task.priority]}`} />}
       </button>
     </div>
+    </SwipeRow>
   );
 }

@@ -145,3 +145,19 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Press feedback: individual `scale` property so it never fights Tailwind transforms. */
+html { -webkit-tap-highlight-color: transparent; }
+button, [role="button"] {
+  transition-property: scale, opacity, background-color, color, border-color, transform;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+button:active:not(:disabled), [role="button"]:active {
+  scale: 0.97;
+  opacity: 0.88;
+  transition-duration: 60ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled), [role="button"]:active { scale: 1; }
+}

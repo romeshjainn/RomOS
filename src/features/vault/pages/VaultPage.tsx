@@ -18,6 +18,23 @@ type Filter = CategoryId | 'all' | 'map' | 'fav' | '2fa' | 'no2fa' | 'weak' | 'r
 
 const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase();
 
+type LoginGroup = [string, Login[]];
+
+function groupLogins(list: Login[], sort: 'recent' | 'az'): LoginGroup[] {
+  const grouped = new Map<string, Login[]>();
+  for (const login of list) {
+    const key = `${login.name.trim().toLowerCase()}|${categoryById(login.category) ? login.category : ''}`;
+    const group = grouped.get(key);
+    if (group) group.push(login);
+    else grouped.set(key, [login]);
+  }
+  const groups = Array.from(grouped.entries());
+  if (sort === 'az') {
+    groups.sort((a, b) => a[1][0].name.localeCompare(b[1][0].name, undefined, { sensitivity: 'base' }));
+  }
+  return groups;
+}
+
 const specials: { id: Filter; label: string; icon: LucideIcon; bg: string; fg: string; test: (l: Login) => boolean }[] = [
   { id: 'fav', label: 'Favorites', icon: Star, bg: 'color-mix(in srgb, var(--color-warn) 20%, transparent)', fg: 'var(--color-warn-text)', test: (l) => !!l.favorite },
   { id: '2fa', label: '2FA enabled', icon: ShieldCheck, bg: 'color-mix(in srgb, var(--color-ok) 15%, transparent)', fg: 'var(--color-ok-text)', test: (l) => l.twoFA },
@@ -50,11 +67,8 @@ export default function VaultPage() {
 
   const q = query.trim().toLowerCase();
   const special = specials.find((s) => s.id === cat);
-  const matches = (l: Login) =>
-    !q ||
-    [l.name, l.username, host(l.url), l.notes ?? '', ...(l.linkedEmails ?? []), ...(l.phones ?? [])].some((v) => v.toLowerCase().includes(q));
-  const passes = (l: Login) =>
-    cat === 'all'
+  const visible = useMemo(() => items.filter((l) => {
+    const passes = cat === 'all'
       ? true
       : cat === 'weak'
         ? health.weak.has(l.id)
@@ -63,26 +77,20 @@ export default function VaultPage() {
           : special
             ? special.test(l)
             : l.category === cat;
-  const visible = items.filter((l) => passes(l) && matches(l));
+    const matches = !q ||
+      [l.name, l.username, host(l.url), l.notes ?? '', ...(l.linkedEmails ?? []), ...(l.phones ?? [])]
+        .some((v) => v.toLowerCase().includes(q));
+    return passes && matches;
+  }), [items, cat, health, special, q]);
   const pinFavorites = cat === 'all' && !q;
-  const favorites = pinFavorites ? visible.filter((l) => l.favorite) : [];
-  const rest = pinFavorites ? visible.filter((l) => !l.favorite) : visible;
+  const favorites = useMemo(() => pinFavorites ? visible.filter((l) => l.favorite) : [], [pinFavorites, visible]);
+  const rest = useMemo(() => pinFavorites ? visible.filter((l) => !l.favorite) : visible, [pinFavorites, visible]);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const groupBy = (list: Login[]) => {
-    const g = Array.from(
-      list.reduce((m, l) => {
-        const k = `${l.name.trim().toLowerCase()}|${categoryById(l.category) ? l.category : ''}`;
-        m.set(k, [...(m.get(k) ?? []), l]);
-        return m;
-      }, new Map<string, Login[]>()),
-    );
-    return sort === 'az' ? g.sort((a, b) => a[1][0].name.localeCompare(b[1][0].name, undefined, { sensitivity: 'base' })) : g;
-  };
-  const groups = groupBy(rest);
+  const groups = useMemo(() => groupLogins(rest, sort), [rest, sort]);
 
-  const sections = [
+  const sections = useMemo(() => [
     ...(favorites.length
-      ? [{ id: 'favorites', label: 'Favorites', icon: Star, fg: 'var(--color-warn-text)', rows: groupBy(favorites) }]
+      ? [{ id: 'favorites', label: 'Favorites', icon: Star, fg: 'var(--color-warn-text)', rows: groupLogins(favorites, sort) }]
       : []),
     ...categories.map((c) => ({
       id: c.id,
@@ -98,7 +106,7 @@ export default function VaultPage() {
       fg: 'var(--color-muted)',
       rows: groups.filter(([, a]) => !categoryById(a[0].category)),
     },
-  ].filter((s) => s.rows.length > 0);
+  ].filter((s) => s.rows.length > 0), [categories, favorites, groups, sort]);
 
   const copy = async (login: Login) => {
     try {

@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useBackHandler } from '@/app/backStack';
+import { useDragDismiss } from '@/hooks/useDragDismiss';
 
 interface ToastItem { id: number; message: string; actionLabel?: string; onAction?: () => void }
 interface ConfirmItem { title: string; message?: string; confirmLabel: string; cancelLabel: string; danger: boolean; resolve: (v: boolean) => void }
@@ -53,11 +54,14 @@ function ConfirmView({ c }: { c: ConfirmItem }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  const { panel, backdrop, grab } = useDragDismiss(() => closeConfirm(false));
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center" role="alertdialog" aria-modal="true" aria-label={c.title}>
-      <div onClick={() => closeConfirm(false)} className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-200 starting:opacity-0" />
-      <div className="relative w-full max-w-[430px] rounded-t-xl bg-white px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-card transition-transform duration-300 starting:translate-y-full">
-        <div className="mx-auto h-1 w-10 rounded-full bg-ink/15" />
+      <div ref={backdrop} onClick={() => closeConfirm(false)} className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-200 starting:opacity-0" />
+      <div ref={panel} className="relative w-full max-w-[430px] rounded-t-xl bg-white px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-card transition-transform duration-300 starting:translate-y-full">
+        <div {...grab} className="-mx-6 -mt-3 cursor-grab px-6 pb-1 pt-3">
+          <div className="mx-auto h-1 w-10 rounded-full bg-ink/15" />
+        </div>
         <h2 className="pt-4 font-display text-xl font-semibold leading-7">{c.title}</h2>
         {c.message && <p className="pt-1 text-sm leading-5 text-ink/70">{c.message}</p>}
         <div className="flex flex-col gap-3 pt-6">
