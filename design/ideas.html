@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RomOS Ideas</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f9fb;--surface:#fff;--elevated:#f1f1f2;--border:#ececee;--hairline:#f0f0f2;--text:#1b1b1f;--muted:#6f6f76;--faint:#72727a;--accent:#8ecdf8;--accent-strong:#1a73b8;--accent-fg:#1b1b1f;--accent-soft:#e6f4fe;--ok:#3fdc12;--ok-text:#237a0b;--ok-soft:rgba(63,220,18,.12);--toggle:#3cbc12;--warn:#e7c75b;--warn-text:#8a6a0a;--warn-soft:rgba(231,199,91,.2);--danger:#e6574c;--danger-soft:rgba(230,87,76,.1);--shadow-sm:0 1px 2px rgba(20,20,30,.04);--shadow:0 10px 30px rgba(20,30,60,.12);--shadow-accent:0 8px 20px rgba(79,169,236,.35);--r-md:14px;--r-lg:20px;--r-xl:28px;--ease:cubic-bezier(.2,.9,.3,1);--font:Poppins,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--vault:#4fa9ec;--money:#2fb47f;--tasks:#6a5fe0;--events:#e0536f;--notes:#e08d3c;--docs:#2f7bd6;--goals:#c9a227;--ideas:#e7a10f;--links:#0ea5a4;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1115;--surface:#171a20;--elevated:#21252d;--border:#272b34;--hairline:#22262e;--text:#f2f3f5;--muted:#9ea3ad;--faint:#8a8f9a;--accent-strong:#8ecdf8;--accent-soft:rgba(142,205,248,.14);--ok-text:#6be349;--warn-text:#e7c75b;--danger:#ff6f63;--danger-soft:rgba(255,111,99,.14);--shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow:0 14px 36px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i{width:22px;height:22px}
+.page{max-width:1000px;margin:0 auto;padding:32px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.toggle{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;min-height:44px}
+.screens{display:flex;gap:48px;justify-content:center;flex-wrap:wrap}
+.col{width:375px;max-width:100%}
+.cap{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:12px;text-align:center}
+.phone{width:100%;height:780px;background:var(--bg);border:1px solid var(--border);border-radius:40px;box-shadow:var(--shadow);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:16px 16px 24px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.hd h2{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;box-shadow:var(--shadow-sm);color:var(--text);flex:none}
+.rb svg{width:20px;height:20px}
+.cap-in{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:8px 8px 8px 16px;color:var(--faint);font-size:14px;margin-bottom:16px;min-height:56px;box-shadow:var(--shadow-sm)}
+.cap-in span{flex:1}
+.cap-in i{width:40px;height:40px;border-radius:14px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center}
+.cap-in i svg{width:20px;height:20px}
+.seg{display:flex;background:var(--elevated);border-radius:var(--r-md);padding:4px;margin-bottom:24px}
+.seg span{flex:1;text-align:center;font-size:13px;color:var(--muted);min-height:36px;display:grid;place-items:center;border-radius:11px}
+.seg span.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow-sm)}
+.alert{background:var(--warn-soft);color:var(--warn-text);border-radius:var(--r-md);padding:12px 16px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.alert svg{width:18px;height:18px;flex:none}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.sec h3{font-size:16px;font-weight:600}
+.sec span{font-size:13px;color:var(--faint)}
+.idea{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:16px;margin-bottom:12px}
+.idea b{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.idea p{font-size:13px;color:var(--muted)}
+.idea .r{display:flex;justify-content:space-between;align-items:center}
+.stars{display:flex;gap:2px;color:var(--ideas)}
+.stars svg{width:16px;height:16px}
+.stars .f{fill:currentColor}
+.stars .e{color:var(--border)}
+.tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tags span{font-size:12px;color:var(--accent-strong);background:var(--accent-soft);padding:4px 8px;border-radius:999px}
+.badge{font-size:12px;font-weight:600;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.b-warn{background:var(--warn-soft);color:var(--warn-text)}
+.b-ok{background:var(--ok-soft);color:var(--ok-text)}
+.b-acc{background:var(--accent-soft);color:var(--accent-strong)}
+.nav{height:72px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--faint);min-width:56px;min-height:44px;justify-content:center}
+.nav a.on{color:var(--accent-strong);font-weight:600}
+.btn{min-height:48px;border:0;border-radius:var(--r-md);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;width:100%}
+.btn.p{background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-accent)}
+.d-title{font-size:22px;font-weight:600;line-height:1.3;margin:8px 0 8px}
+.opt{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+.opt.win{border-color:var(--accent);background:var(--accent-soft)}
+.opt .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.opt .h b{font-size:14px;font-weight:600}
+.opt .mono{font-family:var(--mono);font-size:13px}
+.pc{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.pc .g{color:var(--ok-text)}
+.pc .x{color:var(--danger)}
+.callout{border-left:3px solid var(--accent);background:var(--elevated);border-radius:0 12px 12px 0;padding:12px 16px;font-size:13px;color:var(--muted);font-style:italic;margin:16px 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="docs" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 7 7 .5-5.500 4.500L18.500 22 12 18l-6.500 4 2-8L2 9.500 9 9z"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.500c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</defs></svg>
+<div class="page">
+<div class="top">
+<div><h1>Ideas</h1><div class="sub">Idea list and decision detail · RomOS</div></div>
+<button class="toggle" id="theme">Toggle dark mode</button>
+</div>
+<div class="screens">
+
+<div class="col">
+<div class="cap">Ideas</div>
+<div class="phone">
+<div class="scroll">
+<div class="hd"><h2>Ideas</h2><div class="rb"><svg><use href="#star"/></svg></div></div>
+<div class="cap-in"><span>Capture an idea…</span><i><svg><use href="#plus"/></svg></i></div>
+<div class="seg"><span class="on">Ideas</span><span>Decisions</span><span>Archive</span></div>
+<div class="alert"><svg><use href="#clock"/></svg>2 decisions are ready to review</div>
+<div class="sec"><h3>Top rated</h3><span>7</span></div>
+<div class="idea"><div class="r"><div class="stars"><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg></div><span class="badge b-ok">Building</span></div><b>Weekly budget digest app</b><p>Email a plain summary every Sunday with spend, subs and goals.</p><div class="tags"><span>#money</span><span>#app</span></div></div>
+<div class="idea"><div class="r"><div class="stars"><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="e"><use href="#star"/></svg></div><span class="badge b-acc">Exploring</span></div><b>Voice capture for notes</b><p>Hold a button, talk, get a clean note with tags.</p><div class="tags"><span>#notes</span><span>#voice</span></div></div>
+<div class="idea"><div class="r"><div class="stars"><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="f"><use href="#star"/></svg><svg class="e"><use href="#star"/></svg><svg class="e"><use href="#star"/></svg></div><span class="badge b-warn">Seed</span></div><b>Trip planner board</b><p>Pin links, docs and money for each trip in one place.</p><div class="tags"><span>#travel</span></div></div>
+</div>
+<div class="nav">
+<a href="romos-design.html"><svg class="i"><use href="#home"/></svg>Home</a><a href="tasks.html"><svg class="i"><use href="#check"/></svg>Tasks</a><a href="documents.html"><svg class="i"><use href="#docs"/></svg>Docs</a><a href="events.html"><svg class="i"><use href="#cal"/></svg>Events</a><a class="on" href="settings.html"><svg class="i"><use href="#more"/></svg>More</a>
+</div>
+</div>
+</div>
+
+<div class="col">
+<div class="cap">Decision detail</div>
+<div class="phone">
+<div class="scroll">
+<div class="hd"><div class="rb"><svg><use href="#back"/></svg></div><span class="badge b-ok">Decided</span></div>
+<div class="d-title">Which laptop should I buy?</div>
+<div class="sub" style="margin-bottom:24px">Review on 20 Nov</div>
+<div class="opt win"><div class="h"><b>MacBook Air M4 ✓</b><span class="mono">₹1,14,900</span></div><div class="pc"><span class="g">+ Battery lasts all day</span><span class="g">+ Great resale value</span><span class="x">− Limited ports</span></div></div>
+<div class="opt"><div class="h"><b>ThinkPad X1</b><span class="mono">₹1,32,000</span></div><div class="pc"><span class="g">+ Best keyboard</span><span class="x">− Heavier and pricier</span></div></div>
+<div class="opt"><div class="h"><b>Keep current laptop</b><span class="mono">₹0</span></div><div class="pc"><span class="g">+ Saves money</span><span class="x">− Battery is failing</span></div></div>
+<div class="callout">Chosen because battery life and resale matter most.</div>
+<button class="btn p">Review this decision</button>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+<script>document.getElementById('theme').onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}</script>
+</body>
+</html>

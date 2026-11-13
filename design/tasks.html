@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RomOS Tasks</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f9fb;--surface:#fff;--elevated:#f1f1f2;--border:#ececee;--hairline:#f0f0f2;--text:#1b1b1f;--muted:#6f6f76;--faint:#8b8b93;--accent:#8ecdf8;--accent-strong:#1a73b8;--accent-fg:#1b1b1f;--accent-soft:#e6f4fe;--ok:#3fdc12;--ok-text:#237a0b;--ok-soft:rgba(63,220,18,.12);--toggle:#3cbc12;--warn:#e7c75b;--warn-text:#8a6a0a;--warn-soft:rgba(231,199,91,.2);--danger:#e6574c;--danger-soft:rgba(230,87,76,.1);--shadow-sm:0 1px 2px rgba(20,20,30,.04);--shadow:0 10px 30px rgba(20,30,60,.12);--shadow-accent:0 8px 20px rgba(79,169,236,.35);--r-md:14px;--r-lg:20px;--r-xl:28px;--ease:cubic-bezier(.2,.9,.3,1);--font:Poppins,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--vault:#4fa9ec;--money:#2fb47f;--tasks:#6a5fe0;--events:#e0536f;--notes:#e08d3c;--docs:#2f7bd6;--goals:#c9a227;--ideas:#e7a10f;--links:#0ea5a4;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1115;--surface:#171a20;--elevated:#21252d;--border:#272b34;--hairline:#22262e;--text:#f2f3f5;--muted:#9ea3ad;--faint:#6c717c;--accent-strong:#8ecdf8;--accent-soft:rgba(142,205,248,.14);--ok-text:#6be349;--warn-text:#e7c75b;--danger:#ff6f63;--danger-soft:rgba(255,111,99,.14);--shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow:0 14px 36px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i{width:22px;height:22px}
+.page{max-width:1000px;margin:0 auto;padding:32px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.toggle{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;min-height:44px}
+.screens{display:flex;gap:48px;justify-content:center;flex-wrap:wrap}
+.col{width:375px;max-width:100%}
+.cap{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:12px;text-align:center}
+.phone{width:100%;height:780px;background:var(--bg);border:1px solid var(--border);border-radius:40px;box-shadow:var(--shadow);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:16px 16px 24px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.hd h2{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;box-shadow:var(--shadow-sm);color:var(--text);flex:none}
+.rb svg{width:20px;height:20px}
+.hero{background:var(--accent);color:var(--accent-fg);border-radius:var(--r-xl);padding:24px;margin-bottom:16px;box-shadow:var(--shadow-accent);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(8px)}
+.hero .l{font-size:12px;font-weight:500;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+.hero .b{font-size:24px;font-weight:600;line-height:1.25;margin-top:8px;position:relative;z-index:1}
+.hero .ring{position:relative;z-index:1}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 24px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:13px;color:var(--muted)}
+.chip.on{background:var(--accent-soft);border-color:transparent;color:var(--accent-strong);font-weight:600}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.sec h3{font-size:16px;font-weight:600}
+.sec span{font-size:13px;color:var(--faint)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin-bottom:16px;overflow:hidden}
+.pad{padding:24px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hairline);min-height:64px}
+.item:last-child{border-bottom:0}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:14px;font-weight:500}
+.item .t small{color:var(--muted);font-size:12px}
+.item.done .t b{text-decoration:line-through;color:var(--faint)}
+.cb{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);flex:none;display:grid;place-items:center;color:#fff}
+.cb.on{background:var(--tasks);border-color:var(--tasks)}
+.cb svg{width:14px;height:14px;stroke-width:3}
+.badge{font-size:12px;font-weight:600;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.b-warn{background:var(--warn-soft);color:var(--warn-text)}
+.b-ok{background:var(--ok-soft);color:var(--ok-text)}
+.b-danger{background:var(--danger-soft);color:var(--danger)}
+.b-acc{background:var(--accent-soft);color:var(--accent-strong)}
+.lbl{font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;font-weight:500}
+.pb{height:6px;border-radius:99px;background:var(--elevated);overflow:hidden;margin-top:8px}
+.pb i{display:block;height:100%;border-radius:99px;background:var(--tasks)}
+.nav{height:72px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--faint);min-width:56px;min-height:44px;justify-content:center}
+.nav a.on{color:var(--accent-strong);font-weight:600}
+.fab{position:absolute;right:16px;bottom:88px;height:56px;padding:0 24px 0 16px;border-radius:20px;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;box-shadow:var(--shadow-accent)}
+.btn{min-height:48px;border:0;border-radius:var(--r-md);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;width:100%}
+.btn.p{background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sw{width:48px;height:28px;border-radius:99px;background:var(--toggle);position:relative;flex:none}
+.sw::after{content:'';position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ring{position:relative;display:grid;place-items:center;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;font-size:14px;font-weight:600}
+.ring .tr{stroke:rgba(255,255,255,.55)}
+.ring .fg{stroke:#1b1b1f}
+.d-title{font-size:22px;font-weight:600;line-height:1.3;margin:8px 0 16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.meta span{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:0 16px;min-height:44px;font-size:13px}
+.meta svg{width:16px;height:16px;color:var(--tasks)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="docs" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></symbol>
+</defs></svg>
+<div class="page">
+<div class="top">
+<div><h1>Tasks</h1><div class="sub">Today list and task detail · RomOS</div></div>
+<button class="toggle" id="theme">Toggle dark mode</button>
+</div>
+<div class="screens">
+
+<div class="col">
+<div class="cap">Today</div>
+<div class="phone">
+<div class="scroll">
+<div class="hd"><h2>Tasks</h2><div class="rb"><svg><use href="#filter"/></svg></div></div>
+<div class="hero">
+<div><div class="l">Today</div><div class="b">3 of 7 done.<br>Keep going.</div></div>
+<div class="ring"><svg width="72" height="72"><circle class="tr" cx="36" cy="36" r="30" stroke-width="8"/><circle class="fg" cx="36" cy="36" r="30" stroke-width="8" stroke-dasharray="80.7 188.5"/></svg><b>43%</b></div>
+</div>
+<div class="chips"><span class="chip on">Today</span><span class="chip">Upcoming</span><span class="chip">Overdue</span><span class="chip">Done</span></div>
+<div class="sec"><h3>Overdue</h3><span>1</span></div>
+<div class="card">
+<div class="item"><div class="cb"></div><div class="t"><b>Renew gym membership</b><small>Yesterday</small></div><span class="badge b-danger">Overdue</span></div>
+</div>
+<div class="sec"><h3>Today</h3><span>6</span></div>
+<div class="card">
+<div class="item"><div class="cb"></div><div class="t"><b>Submit tax proof</b><small>6:00 pm · Money</small></div><span class="badge b-warn">High</span></div>
+<div class="item"><div class="cb"></div><div class="t"><b>Book dentist appointment</b><small>Anytime</small></div></div>
+<div class="item"><div class="cb"></div><div class="t"><b>Review design handoff</b><small>4:30 pm · Spanish goal</small></div><span class="badge b-acc">Goal</span></div>
+<div class="item done"><div class="cb on"><svg><use href="#tick"/></svg></div><div class="t"><b>Pay electricity bill</b><small>Done 9:12 am</small></div></div>
+<div class="item done"><div class="cb on"><svg><use href="#tick"/></svg></div><div class="t"><b>Morning workout</b><small>Done 7:30 am</small></div></div>
+</div>
+</div>
+<div class="fab"><svg class="i"><use href="#plus"/></svg>New task</div>
+<div class="nav">
+<a href="romos-design.html"><svg class="i"><use href="#home"/></svg>Home</a><a class="on" href="tasks.html"><svg class="i"><use href="#check"/></svg>Tasks</a><a href="documents.html"><svg class="i"><use href="#docs"/></svg>Docs</a><a href="events.html"><svg class="i"><use href="#cal"/></svg>Events</a><a href="settings.html"><svg class="i"><use href="#more"/></svg>More</a>
+</div>
+</div>
+</div>
+
+<div class="col">
+<div class="cap">Task detail</div>
+<div class="phone">
+<div class="scroll">
+<div class="hd"><div class="rb"><svg><use href="#back"/></svg></div><div class="rb"><svg><use href="#edit"/></svg></div></div>
+<span class="badge b-warn">High priority</span>
+<div class="d-title">Submit tax proof</div>
+<div class="meta"><span><svg><use href="#clock"/></svg>Today, 6:00 pm</span><span><svg><use href="#target"/></svg>Emergency fund</span><span><svg><use href="#bell"/></svg>1 hr before</span></div>
+<div class="sec"><h3>Subtasks</h3><span>2 of 4</span></div>
+<div class="card">
+<div class="pad" style="padding:16px 16px 0"><div class="pb" style="margin:0 0 8px"><i style="width:50%"></i></div></div>
+<div class="item done"><div class="cb on"><svg><use href="#tick"/></svg></div><div class="t"><b>Download Form 16</b></div></div>
+<div class="item done"><div class="cb on"><svg><use href="#tick"/></svg></div><div class="t"><b>Collect rent receipts</b></div></div>
+<div class="item"><div class="cb"></div><div class="t"><b>Fill investment proofs</b></div></div>
+<div class="item"><div class="cb"></div><div class="t"><b>Upload to portal</b></div></div>
+</div>
+<div class="card pad">
+<div class="row"><div><b style="font-size:14px;font-weight:600">Remind me</b><div class="sub">Notification at 5:00 pm</div></div><div class="sw"></div></div>
+</div>
+<button class="btn p">Mark as done</button>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+<script>document.getElementById('theme').onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}</script>
+</body>
+</html>

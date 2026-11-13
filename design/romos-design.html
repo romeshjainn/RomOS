@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RomOS Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f8f9fb;--surface:#fff;--elevated:#f1f1f2;--border:#ececee;--hairline:#f0f0f2;
+--text:#1b1b1f;--muted:#6f6f76;--faint:#8b8b93;
+--accent:#8ecdf8;--accent-strong:#1a73b8;--accent-fg:#1b1b1f;--accent-soft:#e6f4fe;
+--ok:#3fdc12;--ok-text:#237a0b;--ok-soft:rgba(63,220,18,.12);
+--warn:#e7c75b;--warn-text:#8a6a0a;--warn-soft:rgba(231,199,91,.2);
+--danger:#e6574c;--danger-soft:rgba(230,87,76,.1);
+--shadow-sm:0 1px 2px rgba(20,20,30,.04);--shadow:0 10px 30px rgba(20,30,60,.12);--shadow-accent:0 8px 20px rgba(79,169,236,.35);
+--r-sm:10px;--r-md:14px;--radius:16px;--r-lg:20px;--r-xl:28px;
+--ease:cubic-bezier(.2,.9,.3,1);
+--font:Poppins,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+--vault:#4fa9ec;--money:#2fb47f;--tasks:#6a5fe0;--events:#e0536f;--notes:#e08d3c;--docs:#2f7bd6;--goals:#c9a227;--ideas:#e7a10f;--links:#0ea5a4;
+color-scheme:light}
+:root[data-theme=dark]{
+--bg:#0f1115;--surface:#171a20;--elevated:#21252d;--border:#272b34;--hairline:#22262e;
+--text:#f2f3f5;--muted:#9ea3ad;--faint:#6c717c;--accent-strong:#8ecdf8;--accent-soft:rgba(142,205,248,.14);
+--ok-text:#6be349;--warn-text:#e7c75b;--danger:#ff6f63;--danger-soft:rgba(255,111,99,.14);
+--shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow:0 14px 36px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+.page{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow-accent);color:var(--accent-fg)}
+h1{font-size:24px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:19px;font-weight:600;margin-bottom:16px}
+.sub{color:var(--muted);font-size:13px}
+.toggle{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;min-height:44px}
+.layout{display:grid;grid-template-columns:minmax(0,375px) minmax(0,1fr);gap:48px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.phone{width:100%;max-width:375px;height:760px;background:var(--bg);border:1px solid var(--border);border-radius:40px;box-shadow:var(--shadow);overflow:hidden;position:relative;display:flex;flex-direction:column;margin:0 auto}
+.scroll{flex:1;overflow-y:auto;padding:16px 16px 24px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.hi{font-size:13px;color:var(--muted)}
+.hdr h3{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;font-weight:600}
+.search{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 16px;color:var(--faint);font-size:14px;box-shadow:var(--shadow-sm);margin-bottom:24px;min-height:48px}
+.today{background:var(--accent);color:var(--accent-fg);border-radius:var(--r-xl);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-accent);position:relative;overflow:hidden}
+.today::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(8px)}
+.today .lbl{font-size:12px;font-weight:500;opacity:.7;letter-spacing:.04em;text-transform:uppercase}
+.today .big{font-size:24px;font-weight:600;line-height:1.25;margin:8px 0 16px;position:relative;z-index:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.pill{background:rgba(255,255,255,.55);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:500}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px}
+.sec h3{font-size:16px;font-weight:600}
+.sec span{font-size:13px;color:var(--accent-strong);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow-sm);transition:transform .2s var(--ease);min-height:96px}
+.tile:active{transform:scale(.96)}
+.tile b{font-size:12px;font-weight:500}.tile small{font-size:11px;color:var(--muted);margin-top:-6px}a.tile{text-decoration:none;color:inherit}
+.ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.ic svg,.logo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:24px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hairline);min-height:64px}
+.item:last-child{border-bottom:0}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:14px;font-weight:500}
+.item .t small{color:var(--muted);font-size:12px}
+.badge{font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px}
+.b-warn{background:var(--warn-soft);color:var(--warn-text)}
+.b-ok{background:var(--ok-soft);color:var(--ok-text)}
+.b-danger{background:var(--danger-soft);color:var(--danger)}
+.mono{font-family:var(--mono);font-size:13px}
+.bar{height:6px;border-radius:99px;background:var(--elevated);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.nav{height:72px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:0 8px;position:relative}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--faint);min-width:56px;min-height:44px;justify-content:center}
+.nav a.on{color:var(--accent-strong);font-weight:600}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab{width:56px;height:56px;border-radius:20px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;box-shadow:var(--shadow-accent);margin-top:-28px;border:4px solid var(--bg)}
+.fab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.sw div{border-radius:var(--r-md);padding:12px;font-size:11px;min-height:72px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--border)}
+.sw b{font-weight:600;font-size:12px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mods div{display:flex;align-items:center;gap:12px;font-size:13px}
+.mods small{display:block;color:var(--muted);font-size:11px}
+.type p{margin-bottom:8px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:var(--r-md);padding:12px 24px;font-weight:600;font-size:14px;min-height:48px}
+.btn.p{background:var(--accent);color:var(--accent-fg);box-shadow:var(--shadow-accent)}
+.btn.s{background:var(--accent-soft);color:var(--accent-strong)}
+.btn.g{background:var(--elevated);color:var(--text)}
+.rules{color:var(--muted);font-size:13px;padding-left:16px;margin:0}
+.rules li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top">
+<div class="brand">
+<div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></div>
+<div><h1>RomOS</h1><div class="sub">Design system &amp; Home screen</div></div>
+</div>
+<button class="toggle" id="theme">Toggle dark mode</button>
+</div>
+
+<div class="layout">
+<div class="phone">
+<div class="scroll">
+<div class="hdr">
+<div><div class="hi">Thursday, 12 Nov</div><h3>Good evening, Rom</h3></div>
+<div class="avatar">R</div>
+</div>
+<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search across everything</div>
+
+<div class="today">
+<div class="lbl">Today</div>
+<div class="big">3 tasks due, 1 document to renew</div>
+<div class="chips"><span class="pill">2 events</span><span class="pill">Goal streak 12d</span><span class="pill">2 logins to fix</span></div>
+</div>
+
+<div class="sec"><h3>Your apps</h3><span>Edit</span></div>
+<div class="grid">
+<a class="tile" href="vault.html" data-route="/vault" style="--c:var(--vault)"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><b>Vault</b><small>24 logins</small></a>
+<a class="tile" href="money.html" data-route="/money" style="--c:var(--money)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4v4"/><circle cx="17" cy="13.5" r="1"/></svg></div><b>Money</b><small>₹24k spent</small></a>
+<a class="tile" href="tasks.html" data-route="/tasks" style="--c:var(--tasks)"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><b>Tasks</b><small>3 due</small></a>
+<a class="tile" href="events.html" data-route="/calendar" style="--c:var(--events)"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></div><b>Events</b><small>2 today</small></a>
+<a class="tile" href="notes.html" data-route="/notes" style="--c:var(--notes)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg></div><b>Notes</b><small>12 notes</small></a>
+<a class="tile" href="documents.html" data-route="/documents" style="--c:var(--docs)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg></div><b>Documents</b><small>2 expiring</small></a>
+<a class="tile" href="goals.html" data-route="/goals" style="--c:var(--goals)"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><b>Goals</b><small>54% avg</small></a>
+<a class="tile" href="ideas.html" data-route="/ideas" style="--c:var(--ideas)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></div><b>Ideas</b><small>7 ideas</small></a>
+<a class="tile" href="links.html" data-route="/links" style="--c:var(--links)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></svg></div><b>Links</b><small>31 saved</small></a>
+</div>
+
+<div class="sec"><h3>Needs attention</h3><span>See all</span></div>
+<div class="card">
+<div class="item" style="--c:var(--docs)"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h3"/></svg></div><div class="t"><b>Passport</b><small class="mono">P•••• 4821</small></div><span class="badge b-warn">Expires in 21d</span></div>
+<div class="item" style="--c:var(--tasks)"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><div class="t"><b>Submit tax proof</b><small>Tasks · Today, 6:00 pm</small></div><span class="badge b-danger">Due</span></div>
+<div class="item" style="--c:var(--money)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4v4"/></svg></div><div class="t"><b>Netflix renews</b><small>Money · Tomorrow</small></div><span class="mono">₹649</span></div>
+<div class="item" style="--c:var(--vault)"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="t"><b>2 weak passwords</b><small>Vault · Fix now</small></div><span class="badge b-ok">Secure the rest</span></div>
+</div>
+
+<div class="sec"><h3>Goals</h3><span>Open</span></div>
+<div class="card">
+<div class="item" style="--c:var(--goals)"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><div class="t"><b>Learn Spanish</b><small>Learning · 18 of 30 lessons</small><div class="bar"><i style="width:60%"></i></div></div><span class="mono">60%</span></div>
+<div class="item" style="--c:var(--money)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.500a3.500 3.500 0 0 0 0 7h5a3.500 3.500 0 0 1 0 7H6"/></svg></div><div class="t"><b>Emergency fund</b><small>Money · ₹60k of ₹100k</small><div class="bar"><i style="width:60%"></i></div></div><span class="mono">60%</span></div>
+</div>
+</div>
+
+<div class="nav">
+<a class="on" href="romos-design.html"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/></svg>Home</a>
+<a href="tasks.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Tasks</a>
+<div class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<a href="events.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Events</a>
+<a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="19" cy="12" r="1.500"/></svg>More</a>
+</div>
+</div>
+
+<div>
+<div class="panel">
+<h2>Module colors</h2>
+<div class="mods">
+<div style="--c:var(--vault)"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span>Vault<small>#4fa9ec</small></span></div>
+<div style="--c:var(--money)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span>Money<small>#2fb47f</small></span></div>
+<div style="--c:var(--tasks)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><span>Tasks<small>#6a5fe0</small></span></div>
+<div style="--c:var(--events)"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4"/></svg></span><span>Events<small>#e0536f</small></span></div>
+<div style="--c:var(--notes)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/></svg></span><span>Notes<small>#e08d3c</small></span></div>
+<div style="--c:var(--docs)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg></span><span>Documents<small>#2f7bd6</small></span></div>
+<div style="--c:var(--goals)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><span>Goals<small>#c9a227</small></span></div>
+<div style="--c:var(--ideas)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-4 10.500c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg></span><span>Ideas<small>#e7a10f</small></span></div>
+<div style="--c:var(--links)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/></svg></span><span>Links<small>#0ea5a4</small></span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Core palette</h2>
+<div class="sw">
+<div style="background:var(--accent);color:#1b1b1f"><b>Accent</b>#8ecdf8</div>
+<div style="background:var(--accent-soft);color:var(--accent-strong)"><b>Accent soft</b>#e6f4fe</div>
+<div style="background:var(--surface)"><b>Surface</b>#ffffff</div>
+<div style="background:var(--bg)"><b>Background</b>#f8f9fb</div>
+<div style="background:var(--ok-soft);color:var(--ok-text)"><b>OK</b>status only</div>
+<div style="background:var(--warn-soft);color:var(--warn-text)"><b>Warn</b>status only</div>
+<div style="background:var(--danger-soft);color:var(--danger)"><b>Danger</b>status only</div>
+</div>
+</div>
+
+<div class="panel type">
+<h2>Type: Poppins</h2>
+<p style="font-size:24px;font-weight:600;letter-spacing:-.01em">Title 24 / 600</p>
+<p style="font-size:16px;font-weight:600">Section 16 / 600</p>
+<p style="font-size:14px">Body 14 / 400</p>
+<p style="font-size:12px;color:var(--muted)">Caption 12 / 400</p>
+<p class="mono">JetBrains Mono for numbers: P•••• 4821 · ₹60,000</p>
+</div>
+
+<div class="panel">
+<h2>Components</h2>
+<div class="btns">
+<button class="btn p">Primary</button>
+<button class="btn s">Secondary</button>
+<button class="btn g">Neutral</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Principles</h2>
+<ul class="rules">
+<li>One accent (sky blue) means action. Green, amber and red mean status only.</li>
+<li>Every module owns one color, used as a 14% tint tile with a solid icon.</li>
+<li>Radii: 14 for controls, 20 for cards, 28 for the hero card.</li>
+<li>Numbers, codes and amounts are monospace and copyable.</li>
+<li>Shadows are soft and sky-tinted. Tap targets are 44px or larger.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script>
+document.getElementById('theme').onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RomOS Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f9fb;--surface:#fff;--elevated:#f1f1f2;--border:#ececee;--hairline:#f0f0f2;--text:#1b1b1f;--muted:#6f6f76;--faint:#72727a;--accent:#8ecdf8;--accent-strong:#1a73b8;--accent-fg:#1b1b1f;--accent-soft:#e6f4fe;--ok:#3fdc12;--ok-text:#237a0b;--ok-soft:rgba(63,220,18,.12);--toggle:#3cbc12;--warn:#e7c75b;--warn-text:#8a6a0a;--warn-soft:rgba(231,199,91,.2);--danger:#e6574c;--danger-soft:rgba(230,87,76,.1);--shadow-sm:0 1px 2px rgba(20,20,30,.04);--shadow:0 10px 30px rgba(20,30,60,.12);--shadow-accent:0 8px 20px rgba(79,169,236,.35);--r-md:14px;--r-lg:20px;--r-xl:28px;--ease:cubic-bezier(.2,.9,.3,1);--font:Poppins,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--vault:#4fa9ec;--money:#2fb47f;--tasks:#6a5fe0;--events:#e0536f;--notes:#e08d3c;--docs:#2f7bd6;--goals:#c9a227;--ideas:#e7a10f;--links:#0ea5a4;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1115;--surface:#171a20;--elevated:#21252d;--border:#272b34;--hairline:#22262e;--text:#f2f3f5;--muted:#9ea3ad;--faint:#8a8f9a;--accent-strong:#8ecdf8;--accent-soft:rgba(142,205,248,.14);--ok-text:#6be349;--warn-text:#e7c75b;--danger:#ff6f63;--danger-soft:rgba(255,111,99,.14);--shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow:0 14px 36px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i{width:22px;height:22px}
+.page{max-width:1200px;margin:0 auto;padding:32px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.toggle{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;min-height:44px}
+.screens{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+.col{width:375px;max-width:100%}
+.cap{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:12px;text-align:center}
+.phone{width:100%;height:780px;background:var(--bg);border:1px solid var(--border);border-radius:40px;box-shadow:var(--shadow);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:16px 16px 24px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.hd h2{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;box-shadow:var(--shadow-sm);color:var(--text);flex:none}
+.rb svg{width:20px;height:20px}
+.search{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 16px;color:var(--faint);font-size:14px;margin-bottom:16px;min-height:48px;box-shadow:var(--shadow-sm)}
+.search svg{width:18px;height:18px}
+.seg{display:flex;background:var(--elevated);border-radius:var(--r-md);padding:4px;margin-bottom:24px}
+.seg span{flex:1;text-align:center;font-size:13px;color:var(--muted);min-height:36px;display:grid;place-items:center;border-radius:11px}
+.seg span.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow-sm)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.sec h3{font-size:16px;font-weight:600}
+.sec span{font-size:13px;color:var(--faint)}
+.masonry{columns:2;column-gap:12px;margin-bottom:24px}
+.n{break-inside:avoid;background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 18%,var(--border));border-radius:var(--r-lg);padding:16px;margin-bottom:12px}
+.n b{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.n p{font-size:12px;color:var(--muted);line-height:1.5}
+.n small{display:block;margin-top:12px;font-size:12px;color:var(--faint)}
+.nav{height:72px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--faint);min-width:56px;min-height:44px;justify-content:center}
+.nav a.on{color:var(--accent-strong);font-weight:600}
+.fab{position:absolute;right:16px;bottom:88px;height:56px;padding:0 24px 0 16px;border-radius:20px;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;box-shadow:var(--shadow-accent)}
+.badge{font-size:12px;font-weight:600;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok-text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin-bottom:16px;padding:24px}
+.strip{display:flex;gap:8px;margin-bottom:24px}
+.strip div{flex:1;text-align:center;padding:8px 0;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);font-size:12px;color:var(--faint);min-height:56px}
+.strip b{display:block;font-size:15px;color:var(--text);font-weight:600}
+.strip .on{background:var(--accent);border-color:transparent;color:var(--accent-fg)}
+.strip .on b{color:var(--accent-fg)}
+.moods{display:flex;justify-content:space-between;margin:16px 0}
+.moods span{width:56px;height:56px;border-radius:20px;background:var(--elevated);display:grid;place-items:center;font-size:26px}
+.moods .on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.tb{display:flex;gap:4px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:16px;overflow-x:auto}
+.tb span{min-width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--muted)}
+.tb span.on{background:var(--accent-soft);color:var(--accent-strong)}
+.md h3{font-size:20px;font-weight:600;margin-bottom:8px}
+.md p{font-size:14px;color:var(--muted);margin-bottom:16px}
+.md ul{margin:0 0 16px;padding-left:24px;font-size:14px}
+.md li{margin-bottom:4px}
+.cl{display:flex;align-items:center;gap:12px;font-size:14px;margin-bottom:8px}
+.cl i{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+.cl i.on{background:var(--notes);border-color:var(--notes)}
+.callout{border-left:3px solid var(--accent);background:var(--elevated);border-radius:0 12px 12px 0;padding:12px 16px;font-size:13px;color:var(--muted);font-style:italic;margin-top:16px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="docs" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="m15 3 6 6-3 1-4 4v5l-2 2-4-4-5 5M9 3l6 6"/></symbol>
+</defs></svg>
+<div class="page">
+<div class="top">
+<div><h1>Notes</h1><div class="sub">Grid, journal and editor · RomOS</div></div>
+<button class="toggle" id="theme">Toggle dark mode</button>
+</div>
+<div class="screens">
+
+<div class="col">
+<div class="cap">Notes grid</div>
+<div class="phone">
+<div class="scroll">
+<div class="hd"><h2>Notes</h2><div class="rb"><svg><use href="#pin"/></svg></div></div>
+<div class="search"><svg><use href="#search"/></svg>Search notes</div>
+<div class="seg"><span class="on">Notes</span><span>Journal</span><span>Archive</span></div>
+<div class="sec"><h3>Pinned</h3><span>2</span></div>
+<div class="masonry">
+<div class="n" style="--c:var(--events)"><b>Gift ideas</b><p>Watch for Rahul, book for Mom, headphones for dad…</p><small>Today</small></div>
+<div class="n" style="--c:var(--tasks)"><b>Weekly review</b><p>Wins, blockers and the one thing to focus on next week. Keep it under ten lines.</p><small>Yesterday</small></div>
+</div>
+<div class="sec"><h3>Recent</h3><span>10</span></div>
+<div class="masonry">
+<div class="n" style="--c:var(--vault)"><b>Trip to Goa</b><p>Flights, stay near Palolem, scooter rental, sunset spots.</p><small>Mon</small></div>
+<div class="n" style="--c:var(--notes)"><b>Recipe: pesto pasta</b><p>Basil, pine nuts, garlic, parmesan.</p><small>Sun</small></div>
+<div class="n" style="--c:var(--money)"><b>Budget thoughts</b><p>Cut subscriptions by 20%. Move savings on salary day instead of month end.</p><small>Sat</small></div>
+<div class="n" style="--c:var(--ideas)"><b>App name ideas</b><p>Orbit, Nest, Loom.</p><small>Fri</small></div>
+</div>
+</div>
+<div class="fab"><svg class="i"><use href="#plus"/></svg>Note</div>
+<div class="nav">
+<a href="romos-design.html"><svg class="i"><use href="#home"/></svg>Home</a><a href="tasks.html"><svg class="i"><use href="#check"/></svg>Tasks</a><a href="documents.html"><svg class="i"><use href="#docs"/></svg>Docs</a><a href="events.html"><svg class="i"><use href="#cal"/></svg>Events</a><a class="on" href="settings.html"><svg class="i"><use href="#more"/></svg>More</a>
+</div>
+</div>
+</div>
+
+<div class="col">
+<div class="cap">Journal</div>
+<div class="phone">
+<div class="scroll">
+<div class="hd"><h2>Journal</h2><span class="badge b-ok">12 day streak</span></div>
+<div class="strip"><div>Mon<b>9</b></div><div>Tue<b>10</b></div><div>Wed<b>11</b></div><div class="on">Thu<b>12</b></div><div>Fri<b>13</b></div></div>
+<div class="sec"><h3>How was today?</h3></div>
+<div class="moods"><span>😄</span><span class="on">🙂</span><span>😐</span><span>🙁</span><span>😣</span></div>
+<div class="card">
+<div class="sub" style="margin-bottom:8px">Thursday · 9:40 pm</div>
+<p style="font-size:14px;line-height:1.7">Finished the design handoff early. Walked for 30 minutes after dinner. Need to sort the tax proofs before the weekend.</p>
+</div>
+<div class="sec"><h3>Earlier</h3><span>3</span></div>
+<div class="card" style="padding:16px"><div class="sub">Wednesday</div><p style="font-size:14px">Long meeting day, but learned a lot about Rahul's project.</p></div>
+<div class="card" style="padding:16px"><div class="sub">Tuesday</div><p style="font-size:14px">Quiet day. Cooked pesto pasta.</p></div>
+</div>
+<div class="nav">
+<a href="romos-design.html"><svg class="i"><use href="#home"/></svg>Home</a><a href="tasks.html"><svg class="i"><use href="#check"/></svg>Tasks</a><a href="documents.html"><svg class="i"><use href="#docs"/></svg>Docs</a><a href="events.html"><svg class="i"><use href="#cal"/></svg>Events</a><a class="on" href="settings.html"><svg class="i"><use href="#more"/></svg>More</a>
+</div>
+</div>
+</div>
+
+<div class="col">
+<div class="cap">Editor</div>
+<div class="phone">
+<div class="scroll">
+<div class="hd"><div class="rb"><svg><use href="#back"/></svg></div><span class="badge b-ok">Saved</span></div>
+<div class="tb"><span>B</span><span>I</span><span class="on">H</span><span>•</span><span>☑</span><span>“</span><span>🔗</span></div>
+<div class="md">
+<h3>Weekly review</h3>
+<p>Week of 9 Nov</p>
+<ul><li>Shipped the Vault screens</li><li>Fixed two weak passwords</li><li>Walked every evening</li></ul>
+<div class="cl"><i class="on">✓</i>Plan next week</div>
+<div class="cl"><i class="on">✓</i>Clear inbox</div>
+<div class="cl"><i></i>Call the dentist</div>
+<div class="callout">One thing to focus on next week: finish the Documents module.</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+<script>document.getElementById('theme').onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}</script>
+</body>
+</html>

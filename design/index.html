@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RomOS Design Index</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f9fb;--surface:#fff;--border:#ececee;--text:#1b1b1f;--muted:#6f6f76;--accent:#8ecdf8;--accent-fg:#1b1b1f;--shadow-sm:0 1px 2px rgba(20,20,30,.04);--shadow-accent:0 8px 20px rgba(79,169,236,.35);--font:Poppins,system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1115;--surface:#171a20;--border:#272b34;--text:#f2f3f5;--muted:#9ea3ad;--shadow-sm:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font)}
+.page{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);box-shadow:var(--shadow-accent);display:grid;place-items:center;color:var(--accent-fg)}
+.logo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.toggle{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;min-height:44px;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+a.c{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;text-decoration:none;color:inherit;box-shadow:var(--shadow-sm);min-height:72px}
+.dot{width:40px;height:40px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent);display:grid;place-items:center;flex:none}
+.dot i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+a.c b{display:block;font-size:14px;font-weight:600}
+a.c small{color:var(--muted);font-size:12px}
+.home{grid-column:1/-1;background:var(--accent);color:var(--accent-fg);border-color:transparent;box-shadow:var(--shadow-accent)}
+.home small{color:var(--accent-fg);opacity:.7}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top">
+<div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></div><div><h1>RomOS Design</h1><div class="sub">All screens and the design system</div></div></div>
+<button class="toggle" id="theme">Toggle dark mode</button>
+</div>
+<div class="grid">
+<a class="c home" href="romos-design.html"><div><b>Design system and Home</b><small>Palette, type, components and the app grid</small></div></a>
+<a class="c" href="vault.html" style="--c:#4fa9ec"><span class="dot"><i></i></span><div><b>Vault</b><small>Logins and 2FA</small></div></a>
+<a class="c" href="money.html" style="--c:#2fb47f"><span class="dot"><i></i></span><div><b>Money</b><small>Spend, subs, savings</small></div></a>
+<a class="c" href="tasks.html" style="--c:#6a5fe0"><span class="dot"><i></i></span><div><b>Tasks</b><small>Today and subtasks</small></div></a>
+<a class="c" href="events.html" style="--c:#e0536f"><span class="dot"><i></i></span><div><b>Events</b><small>Calendar and birthdays</small></div></a>
+<a class="c" href="notes.html" style="--c:#e08d3c"><span class="dot"><i></i></span><div><b>Notes</b><small>Grid, journal, editor</small></div></a>
+<a class="c" href="documents.html" style="--c:#2f7bd6"><span class="dot"><i></i></span><div><b>Documents</b><small>Wallet and expiry</small></div></a>
+<a class="c" href="goals.html" style="--c:#c9a227"><span class="dot"><i></i></span><div><b>Goals</b><small>Progress and milestones</small></div></a>
+<a class="c" href="ideas.html" style="--c:#e7a10f"><span class="dot"><i></i></span><div><b>Ideas</b><small>Ratings and decisions</small></div></a>
+<a class="c" href="links.html" style="--c:#0ea5a4"><span class="dot"><i></i></span><div><b>Links</b><small>Saved links and tags</small></div></a>
+<a class="c" href="settings.html" style="--c:#6f6f76"><span class="dot"><i></i></span><div><b>Settings</b><small>Security, theme, data</small></div></a>
+</div>
+</div>
+<script>document.getElementById('theme').onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}</script>
+</body>
+</html>
